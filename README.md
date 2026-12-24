@@ -1,48 +1,44 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-profile-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/banner-profile-light.svg" />
-  <img alt="U1 BUSINESS — Built for what's next. Practical software, intelligent systems, real businesses. Victoria, Australia." src="./assets/banner-profile-dark.svg" width="100%" />
+  <img alt="U1 Business. Built for what's next." src="./assets/banner-profile-dark.svg" width="100%" />
 </picture>
 
-# U1 BUSINESS
+We're an Australian software studio in Victoria. We build business systems, private AI tools and custom websites.
 
-**Built for what's next.**
+## Projects
 
-An independent Australian technology studio (**`U1-AU`**) building practical, modern software for businesses and families. We design intuitive digital experiences, automate repetitive work and prioritise transparent, secure engineering.
+<table>
+  <tr>
+    <td width="50%"><a href="https://github.com/U1-AU/Accounting-Software"><img src="./assets/business-os.webp" alt="U1 Business OS home screen showing revenue, profit and unpaid invoices for a demo business" /></a></td>
+    <td width="50%">
+      <h3><a href="https://github.com/U1-AU/Accounting-Software">U1 Business OS</a></h3>
+      <p>Bookings, quotes, invoices and payments in one place, for Australian service businesses. Runs on your own server.</p>
+      <p><strong>In development</strong> · Python, FastAPI, React</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://github.com/U1-AU/U1-Ai"><img src="./assets/u1-ai.webp" alt="U1 AI home screen with local and cloud models in orbit above a chat box" /></a></td>
+    <td width="50%">
+      <h3><a href="https://github.com/U1-AU/U1-Ai">U1 AI</a></h3>
+      <p>An AI workspace for your Mac. Chat, write code and compare models, using free ones on your computer or your own API keys.</p>
+      <p><strong>In development</strong> · TypeScript, Electron, Ollama</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://github.com/U1-AU/LifeLog-BabyTracker"><img src="./assets/lifelog.webp" alt="LifeLog Today screen with feeds, sleep and nappies for a fictional newborn" /></a></td>
+    <td width="50%">
+      <h3><a href="https://github.com/U1-AU/LifeLog-BabyTracker">LifeLog</a></h3>
+      <p>A private pregnancy, baby and family-care tracker for Australian families. Open source under the MIT licence.</p>
+      <p><strong>Prototype, not for medical use</strong> · React, Node.js, SQLite</p>
+    </td>
+  </tr>
+</table>
 
-Our work spans business operations, customer portals, local-first AI tools and original digital products. Every project carries an honest development status, documented technical foundations and a clear path from prototype to release.
+## What we do
 
----
+- **Websites and portals:** custom sites, online bookings and customer enquiries
+- **Business systems:** invoicing, payments and day-to-day admin
+- **Automation and AI:** less repetitive work, with you in control of your data
 
-### Public Portfolio &amp; Honest Status
-
-| Project | Division | Status | Summary | Repository |
-| :--- | :--- | :--- | :--- | :--- |
-| **U1 Business OS** | Flagship | `Development · Pilot preparation` | Bookings, quotes, invoicing, part payments &amp; evidence-backed reconciliation for Australian service businesses *(formerly ServiceDesk Kit)*. | [Accounting-Software](https://github.com/U1-AU/Accounting-Software) |
-| **U1 AI** | U1 AI | `Development` | Local-first AI workspace for chat, coding agents, research &amp; model comparison with user-controlled providers (Ollama + BYO keys). | [U1-Ai](https://github.com/U1-AU/U1-Ai) |
-| **LifeLog** | U1 Labs | `R&D prototype` | Australian pregnancy &amp; family-care tracking prototype (**MIT licence**). Not clinically validated or production-ready. | [LifeLog-BabyTracker](https://github.com/U1-AU/LifeLog-BabyTracker) |
-
-> **Transparency note:** No product is represented as commercially launched, certified, or clinically validated until its specific release gate is completed and documented. Private client work and shelved R&amp;D stay private.
-
----
-
-### Studio Divisions
-
-- **U1 Digital** — Custom websites, booking/enquiry portals, practical automation &amp; small-business systems *(Victoria, Australia)*
-- **U1 Business OS** — Explainable operations &amp; accounting workflows (SQLite / PostgreSQL, FastAPI, React)
-- **U1 AI** — Provider-agnostic, approval-oriented local-first AI tooling
-- **U1 Labs** — Emerging R&amp;D (`LifeLog`) and private interactive experiences (`Project Melbourne` under **U1 Interactive**)
-
----
-
-### Engineering Principles
-
-- **Visible CI &amp; evidence** — passing *and* failing checks stay visible; Discord sync is never treated as quality validation
-- **Owner control** — clear scopes, transparent licensing, clean handovers &amp; zero lock-in
-- **Privacy by design** — synthetic demos only; no secrets, client records, or real child images in public repositories
-
----
-
-<p align="center">
-  <strong>U1 BUSINESS</strong> · Victoria, Australia · <em>Practical software. Intelligent systems. Real businesses.</em>
-</p>
+<sub>All screenshots use fictional demo data. Client work stays private.</sub>
