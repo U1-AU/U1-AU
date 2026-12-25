@@ -10,14 +10,6 @@ We're an Australian software studio in Victoria. We build business systems, priv
 
 <table>
   <tr>
-    <td width="50%"><a href="https://github.com/U1-AU/u1-business-os"><img src="./assets/business-os.webp" alt="U1 Business OS home screen showing revenue, profit and unpaid invoices for a demo business" /></a></td>
-    <td width="50%">
-      <h3><a href="https://github.com/U1-AU/u1-business-os">U1 Business OS</a></h3>
-      <p>Bookings, quotes, invoices and payments in one place, for Australian service businesses. Runs on your own server.</p>
-      <p><strong>In development</strong> · Python, FastAPI, React</p>
-    </td>
-  </tr>
-  <tr>
     <td width="50%"><a href="https://github.com/U1-AU/u1-ai-workspace"><img src="./assets/u1-ai.webp" alt="U1 AI home screen with local and cloud models in orbit above a chat box" /></a></td>
     <td width="50%">
       <h3><a href="https://github.com/U1-AU/u1-ai-workspace">U1 AI</a></h3>
