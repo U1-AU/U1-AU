@@ -44,3 +44,7 @@ Our public repositories showcase work in development. Production readiness is as
 - Practical interfaces and maintainable code.
 
 <sub>All screenshots use fictional demo data. Client work and private repositories stay private.</sub>
+
+## Project updates
+
+GitHub is the source of truth. Commit completed and verified work to the relevant branch and open or update its pull request. The [Discord workflow](.github/workflows/discord-sync.yml) sends default-branch pushes, PR updates, issue events and releases to the dedicated project channel. Configure `DISCORD_WEBHOOK_PROJECT` in [repository Actions secrets](https://github.com/U1-AU/U1-AU/settings/secrets/actions), never in source code, then use the workflow's manual connection check after merging. Until the webhook is configured and delivery verified, notification status is unconfirmed. No server-wide mirror is configured.
