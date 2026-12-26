@@ -1,0 +1,97 @@
+# GitHub is the source of truth. Configure a dedicated project-channel webhook
+# in Settings → Secrets and variables → Actions. Never commit webhook URLs.
+# No project text or screenshots are mirrored to a server-wide channel.
+name: Sync Updates to Discord
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+  issues:
+    types: [opened, reopened, closed]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Notify the dedicated project channel
+        env:
+          PROJECT_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_PROJECT }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node <<'NODE'
+          const env = process.env;
+          const webhook = (env.PROJECT_WEBHOOK || '').trim();
+          if (!webhook) {
+            console.log('::warning::Project webhook not configured; update was NOT delivered.');
+            process.exit(0);
+          }
+          if (!/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+$/.test(webhook)) {
+            console.error('Invalid project webhook format; update was NOT delivered.');
+            process.exit(1);
+          }
+          const repo = env.REPOSITORY.split('/').at(-1);
+          const root = env.SERVER_URL + '/' + env.REPOSITORY;
+          let title, url;
+          if (env.EVENT_NAME === 'pull_request') {
+            const action = env.PR_MERGED === 'true' ? 'merged' : env.EVENT_ACTION;
+            title = 'Pull request #' + env.PR_NUMBER + ' ' + action;
+            url = root + '/pull/' + env.PR_NUMBER;
+          } else if (env.EVENT_NAME === 'issues') {
+            title = 'Issue #' + env.ISSUE_NUMBER + ' ' + env.EVENT_ACTION;
+            url = root + '/issues/' + env.ISSUE_NUMBER;
+          } else if (env.EVENT_NAME === 'release') {
+            title = 'Release ' + env.RELEASE_TAG;
+            url = root + '/releases/tag/' + encodeURIComponent(env.RELEASE_TAG);
+          } else if (env.EVENT_NAME === 'workflow_dispatch') {
+            title = 'Discord connection check';
+            url = root;
+          } else {
+            title = 'Committed update ' + env.SHA.slice(0, 7);
+            url = root + '/commit/' + env.SHA;
+          }
+          (async () => {
+            try {
+              const response = await fetch(webhook + '?wait=true', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                  allowed_mentions: { parse: [] },
+                  embeds: [{
+                    title: (repo + ' | ' + title).slice(0, 250),
+                    description: 'View the update on GitHub.',
+                    url, color: 0x3DBD8C, timestamp: new Date().toISOString()
+                  }]
+                }),
+                signal: AbortSignal.timeout(20000)
+              });
+              if (!response.ok) {
+                console.error('Discord rejected update: HTTP ' + response.status);
+                process.exitCode = 1;
+                return;
+              }
+              console.log('Discord project update delivered successfully.');
+            } catch {
+              console.error('Discord request failed; delivery NOT verified.');
+              process.exitCode = 1;
+            }
+          })();
+          NODE
