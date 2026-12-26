@@ -8,16 +8,15 @@
 
 Our public repositories showcase work in development. Production readiness is assessed separately for each project.
 
-## Public projects
+## Projects
 
 <table>
   <tr>
-    <td width="50%"><a href="https://github.com/U1-AU/u1-ai-workspace"><img src="./assets/u1-ai.webp" alt="U1 AI home screen with local and cloud models in orbit above a chat box" /></a></td>
+    <td width="50%"><img src="./assets/u1-ai.webp" alt="U1 AI home screen with local and cloud models in orbit above a chat box" /></td>
     <td width="50%">
-      <h3><a href="https://github.com/U1-AU/u1-ai-workspace">U1 AI</a></h3>
+      <h3>U1 AI</h3>
       <p>An AI workspace for your Mac. Chat, write code and compare models, using free ones on your computer or your own API keys.</p>
       <p><strong>In development — private beta target</strong> · TypeScript, Electron, Ollama</p>
-      <p><a href="https://github.com/U1-AU/u1-ai-workspace#install">Install from source</a> · <a href="https://github.com/U1-AU/u1-ai-workspace/actions">Build evidence</a></p>
     </td>
   </tr>
   <tr>

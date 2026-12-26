@@ -1,6 +1,7 @@
 # GitHub is the source of truth. Configure a dedicated project-channel webhook
 # in Settings → Secrets and variables → Actions. Never commit webhook URLs.
-# No project text or screenshots are mirrored to a server-wide channel.
+# Posts go to that one channel only, never to a server-wide channel.
+# A missing webhook fails the run, so a broken connection is never shown as a success.
 name: Sync Updates to Discord
 
 on:
@@ -21,7 +22,7 @@ permissions:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
       - name: Notify the dedicated project channel
         env:
@@ -36,13 +37,24 @@ jobs:
           PR_MERGED: ${{ github.event.pull_request.merged }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          ACTOR: ${{ github.actor }}
+          # GitHub gives no secrets to pull requests from forks or from Dependabot.
+          NO_SECRETS: ${{ github.event.pull_request.head.repo.fork || github.actor == 'dependabot[bot]' }}
         run: |
           node <<'NODE'
           const env = process.env;
           const webhook = (env.PROJECT_WEBHOOK || '').trim();
           if (!webhook) {
-            console.log('::warning::Project webhook not configured; update was NOT delivered.');
-            process.exit(0);
+            if (env.NO_SECRETS === 'true') {
+              console.log('::notice::Secrets are not available to this run; nothing was posted.');
+              process.exit(0);
+            }
+            console.log('::error::DISCORD_WEBHOOK_PROJECT is not set; update was NOT delivered.');
+            process.exit(1);
           }
           if (!/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+$/.test(webhook)) {
             console.error('Invalid project webhook format; update was NOT delivered.');
@@ -50,48 +62,66 @@ jobs:
           }
           const repo = env.REPOSITORY.split('/').at(-1);
           const root = env.SERVER_URL + '/' + env.REPOSITORY;
-          let title, url;
+          const clean = (text) => (text || '').split('\n')[0].trim().slice(0, 300)
+            .replace(/([\\*_`~|\[\]<>])/g, '\\$1');
+          let title, url, detail = '';
           if (env.EVENT_NAME === 'pull_request') {
             const action = env.PR_MERGED === 'true' ? 'merged' : env.EVENT_ACTION;
             title = 'Pull request #' + env.PR_NUMBER + ' ' + action;
             url = root + '/pull/' + env.PR_NUMBER;
+            detail = clean(env.PR_TITLE);
           } else if (env.EVENT_NAME === 'issues') {
             title = 'Issue #' + env.ISSUE_NUMBER + ' ' + env.EVENT_ACTION;
             url = root + '/issues/' + env.ISSUE_NUMBER;
+            detail = clean(env.ISSUE_TITLE);
           } else if (env.EVENT_NAME === 'release') {
             title = 'Release ' + env.RELEASE_TAG;
             url = root + '/releases/tag/' + encodeURIComponent(env.RELEASE_TAG);
+            detail = clean(env.RELEASE_NAME);
           } else if (env.EVENT_NAME === 'workflow_dispatch') {
             title = 'Discord connection check';
             url = root;
+            detail = 'GitHub and Discord are connected.';
           } else {
             title = 'Committed update ' + env.SHA.slice(0, 7);
             url = root + '/commit/' + env.SHA;
+            detail = clean(env.COMMIT_MESSAGE);
           }
           (async () => {
-            try {
-              const response = await fetch(webhook + '?wait=true', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                  allowed_mentions: { parse: [] },
-                  embeds: [{
-                    title: (repo + ' | ' + title).slice(0, 250),
-                    description: 'View the update on GitHub.',
-                    url, color: 0x3DBD8C, timestamp: new Date().toISOString()
-                  }]
-                }),
-                signal: AbortSignal.timeout(20000)
-              });
-              if (!response.ok) {
+            const body = JSON.stringify({
+              allowed_mentions: { parse: [] },
+              embeds: [{
+                title: (repo + ' | ' + title).slice(0, 250),
+                description: detail || 'View the update on GitHub.',
+                url, color: 0x39D6FF, timestamp: new Date().toISOString(),
+                footer: { text: 'U1 Business · GitHub · ' + env.ACTOR }
+              }]
+            });
+            // Discord limits how fast a webhook can post, so wait and try again when it is busy.
+            for (let attempt = 1; attempt <= 4; attempt += 1) {
+              let wait = 2 ** attempt;
+              try {
+                const response = await fetch(webhook + '?wait=true', {
+                  method: 'POST',
+                  headers: {'Content-Type': 'application/json'},
+                  body,
+                  signal: AbortSignal.timeout(15000)
+                });
+                if (response.ok) {
+                  console.log('Discord project update delivered successfully.');
+                  return;
+                }
                 console.error('Discord rejected update: HTTP ' + response.status);
-                process.exitCode = 1;
-                return;
+                if (response.status !== 429 && response.status < 500) break;
+                const reply = await response.json().catch(() => ({}));
+                wait = Math.min(Number(reply.retry_after) || wait, 15);
+              } catch {
+                // A timed-out post may have arrived, so it is not sent twice.
+                console.error('Discord request failed; delivery NOT verified.');
+                break;
               }
-              console.log('Discord project update delivered successfully.');
-            } catch {
-              console.error('Discord request failed; delivery NOT verified.');
-              process.exitCode = 1;
+              if (attempt < 4) await new Promise((done) => setTimeout(done, wait * 1000));
             }
+            process.exitCode = 1;
           })();
           NODE
