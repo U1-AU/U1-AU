@@ -4,9 +4,11 @@
   <img alt="U1 Business. Built for what's next." src="./assets/banner-profile-dark.svg" width="100%" />
 </picture>
 
-We're an Australian software studio in Victoria. We build business systems, private AI tools and custom websites.
+**U1 Business** is an Australian software studio based in Victoria, building business systems, privacy-conscious AI tools and custom websites.
 
-## Projects
+Our public repositories showcase work in development. Production readiness is assessed separately for each project.
+
+## Public projects
 
 <table>
   <tr>
@@ -14,7 +16,8 @@ We're an Australian software studio in Victoria. We build business systems, priv
     <td width="50%">
       <h3><a href="https://github.com/U1-AU/u1-ai-workspace">U1 AI</a></h3>
       <p>An AI workspace for your Mac. Chat, write code and compare models, using free ones on your computer or your own API keys.</p>
-      <p><strong>In development</strong> · TypeScript, Electron, Ollama</p>
+      <p><strong>In development — private beta target</strong> · TypeScript, Electron, Ollama</p>
+      <p><a href="https://github.com/U1-AU/u1-ai-workspace#install">Install from source</a> · <a href="https://github.com/U1-AU/u1-ai-workspace/actions">Build evidence</a></p>
     </td>
   </tr>
   <tr>
@@ -22,15 +25,22 @@ We're an Australian software studio in Victoria. We build business systems, priv
     <td width="50%">
       <h3><a href="https://github.com/U1-AU/lifelog-care">LifeLog</a></h3>
       <p>A private pregnancy, baby and family-care tracker for Australian families. Open source under the MIT licence.</p>
-      <p><strong>Prototype, not for medical use</strong> · React, Node.js, SQLite</p>
+      <p><strong>Local prototype, not for medical use</strong> · React, Node.js, SQLite</p>
+      <p><a href="https://github.com/U1-AU/lifelog-care#try-it">Try the fictional-data preview</a> · <a href="https://github.com/U1-AU/lifelog-care/blob/main/docs/release-validation.md">Release requirements</a></p>
     </td>
   </tr>
 </table>
 
-## What we do
+## What we build
 
 - **Websites and portals:** custom sites, online bookings and customer enquiries
 - **Business systems:** invoicing, payments and day-to-day admin
 - **Automation and AI:** less repetitive work, with you in control of your data
 
-<sub>All screenshots use fictional demo data. Client work stays private.</sub>
+## Development standards
+
+- Clear local setup and reproducible verification.
+- Explicit privacy, safety and release boundaries.
+- Practical interfaces and maintainable code.
+
+<sub>All screenshots use fictional demo data. Client work and private repositories stay private.</sub>
